@@ -26,6 +26,8 @@ export class CartPage extends BasePage {
 
   async proceedToCheckout(): Promise<void> {
     await expect(this.proceedToCheckoutButton).toBeVisible();
+    // Ensure jQuery and bottom-of-body .check_out click handler have finished executing
+    await this.page.waitForLoadState('load').catch(() => undefined);
     await this.proceedToCheckoutButton.click();
   }
 
