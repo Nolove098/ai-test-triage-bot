@@ -66,7 +66,10 @@ function isInEnum<T extends string>(value: unknown, allowed: readonly T[]): valu
 }
 
 function buildFallbackAnalysis(failure: FailureContext, reason: string): AIAnalysisResult {
-  const hasServer5xx = failure.failedRequests.some((req) => req.status >= 500);
+  const non503ServerError = failure.failedRequests.find(
+    (req) => req.status >= 500 && req.status !== 503,
+  );
+  const hasServer5xx = Boolean(non503ServerError);
   const hasNetworkOr4xx = failure.failedRequests.some((req) => req.status >= 400);
   const combinedError = `${failure.errorMessage}\n${failure.stackTrace}`.toLowerCase();
 
@@ -77,12 +80,11 @@ function buildFallbackAnalysis(failure: FailureContext, reason: string): AIAnaly
   let suggestedFix =
     'Kiểm tra lại stack trace và dữ liệu kỳ vọng trong assertion để xác định lỗi logic hoặc test data.';
 
-  if (hasServer5xx) {
-    const failedReq = failure.failedRequests.find((req) => req.status >= 500);
+  if (hasServer5xx && non503ServerError) {
     category = 'BACKEND_API_ERROR';
     severity = 'CRITICAL';
     owner = 'Backend';
-    rootCause = `Server trả về HTTP ${failedReq?.status ?? 500} tại ${failedReq?.url ?? 'API endpoint'}: ${failedReq?.responseBody.slice(0, 180) ?? failure.errorMessage}. (${reason})`;
+    rootCause = `Server trả về HTTP ${non503ServerError.status} tại ${non503ServerError.url}: ${non503ServerError.responseBody.slice(0, 180)}. (${reason})`;
     suggestedFix =
       'Kiểm tra server logs và exception handler tại endpoint gặp lỗi 5xx, sau đó bổ sung regression test cho case này.';
   } else if (
