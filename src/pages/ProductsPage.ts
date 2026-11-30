@@ -88,7 +88,9 @@ export class ProductsPage extends BasePage {
 
   async clickViewCartInModal(): Promise<void> {
     await expect(this.viewCartLink).toBeVisible();
-    await this.viewCartLink.click();
+    await this.navigateWithQueueRecovery(async () => {
+      await this.viewCartLink.click();
+    });
   }
 
   async clickContinueShoppingInModal(): Promise<void> {

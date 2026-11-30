@@ -51,7 +51,9 @@ export class CheckoutPage extends BasePage {
 
   async clickPlaceOrder(): Promise<void> {
     await this.scrollIntoView(this.placeOrderLink);
-    await this.placeOrderLink.click();
+    await this.navigateWithQueueRecovery(async () => {
+      await this.placeOrderLink.click();
+    });
   }
 
   async fillPaymentDetails(payment: PaymentDetails): Promise<void> {
@@ -64,7 +66,9 @@ export class CheckoutPage extends BasePage {
   }
 
   async confirmOrder(): Promise<void> {
-    await this.payAndConfirmButton.click();
+    await this.navigateWithQueueRecovery(async () => {
+      await this.payAndConfirmButton.click();
+    });
   }
 
   async expectOrderConfirmed(): Promise<void> {
